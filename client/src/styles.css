@@ -2561,6 +2561,100 @@ label.check input {
   background: var(--line);
   margin: 0 4px;
 }
+/* MOTD avanzado: una tarjeta por mensaje, selector de color y secciones plegables */
+.motd-card {
+  margin: 0;
+  min-width: 0;
+  padding: 0.75rem 0.9rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  gap: 0.6rem;
+}
+.motd-card legend {
+  padding: 0 0.4rem;
+  font-size: var(--step--1);
+  color: var(--sand-dim);
+}
+.mc-color {
+  width: 34px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.mc-gradient {
+  width: 44px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+.motd-more,
+.cfg-group {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+}
+.motd-more > summary,
+.cfg-group > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.motd-more[open] > summary,
+.cfg-group[open] > summary {
+  margin-bottom: 0.7rem;
+}
+.motd-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.motd-icon img {
+  image-rendering: pixelated;
+}
+
+/* Configuración de plugins y mods como formulario */
+.cfg-form {
+  max-height: min(56vh, 620px);
+  overflow-y: auto;
+  padding-right: 0.4rem;
+  gap: 0.8rem;
+}
+.cfg-body {
+  gap: 0.8rem;
+}
+.cfg-group .cfg-group {
+  background: rgba(0, 0, 0, 0.12);
+}
+label.cfg-field {
+  margin: 0;
+}
+.cfg-field.cfg-changed {
+  border-left: 3px solid var(--prismarine);
+  padding-left: 0.6rem;
+}
+.cfg-comment {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--step--1);
+  font-weight: 400;
+  color: var(--sand-dim);
+}
+.cfg-locked {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  opacity: 0.85;
+}
+.cfg-form textarea {
+  resize: vertical;
+}
+
 /* Actividad: ranking, mapa de calor, línea de tiempo */
 .chips {
   display: flex;

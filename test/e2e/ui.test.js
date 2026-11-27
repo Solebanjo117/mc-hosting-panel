@@ -186,6 +186,70 @@ describe('Panel en el navegador', { skip }, () => {
     assert.deepEqual(errors, []);
   });
 
+  it('activa el mensaje avanzado, escribe un degradado y agrega un segundo mensaje', async () => {
+    const list = await page.evaluate(() => fetch('/api/servers').then((r) => r.json()));
+    const id = list[0].id;
+    await page.goto(`${panel.base}/servidor/${id}/ajustes`);
+    const card = page.locator('section', { has: page.getByRole('heading', { name: 'Cómo se ve en la lista de servidores' }) });
+    await card.getByRole('tab', { name: 'Avanzado' }).click();
+    await card.getByRole('button', { name: 'Activar el mensaje avanzado' }).click();
+    await card.getByText('Mensaje 1').waitFor();
+    await card.getByText(/Reinícialo para que empiece a funcionar/).waitFor();
+    const first = card.locator('fieldset').nth(0);
+    await first.getByLabel(/^Línea 1/).fill('<gradient:#ff0000:#0000ff>Hola</gradient>');
+    // La vista previa pinta cada letra del degradado.
+    assert.equal(await first.locator('.mc-list-text > div').nth(1).locator('span').count(), 4);
+    await first.getByLabel(/^Línea 2/).click();
+    await first.getByRole('button', { name: 'Dorado' }).click();
+    assert.equal(await first.getByLabel(/^Línea 2/).inputValue(), '<gold>');
+    await card.getByRole('button', { name: 'Agregar otro mensaje' }).click();
+    await card
+      .locator('fieldset')
+      .nth(1)
+      .getByLabel(/^Línea 1/)
+      .fill('<rainbow>Segundo');
+    await card.getByRole('button', { name: 'Guardar mensajes' }).click();
+    await page.getByText(/Mensaje guardado\. Se verá después de reiniciar/).waitFor();
+    const st = await page.evaluate((sid) => fetch(`/api/servers/${sid}/motd`).then((r) => r.json()), id);
+    assert.deepEqual(
+      st.config.motds.map((m) => m.line1),
+      ['<gradient:#ff0000:#0000ff>Hola</gradient>', '<rainbow>Segundo']
+    );
+    // Al volver a entrar, el editor abre en Avanzado porque es el que está activo.
+    await page.reload();
+    await card.getByRole('tab', { name: 'Avanzado', selected: true }).waitFor();
+    assert.deepEqual(errors, []);
+  });
+
+  it('cambia una opción de un plugin con el formulario y conserva los comentarios', async () => {
+    const list = await page.evaluate(() => fetch('/api/servers').then((r) => r.json()));
+    const id = list[0].id;
+    const file = path.join(panel.serverDir(id), 'plugins', 'Chunky', 'config.yml');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, '# Idioma de los mensajes\nlanguage: en\n\ntask:\n  # Seguir al reiniciar\n  continue-on-restart: false\n  update-interval: 1\n');
+    await page.goto(`${panel.base}/servidor/${id}/contenido`);
+    await page.getByRole('tab', { name: 'Instalados' }).click();
+    await page
+      .getByRole('row', { name: /Chunky/ })
+      .getByRole('button', { name: 'Configurar' })
+      .click();
+    const dialog = page.getByRole('dialog', { name: 'Configurar Chunky' });
+    await dialog.getByText('Idioma de los mensajes').waitFor();
+    await dialog.getByLabel(/^language/).fill('es');
+    await dialog.getByLabel(/continue-on-restart/).check();
+    await dialog.getByLabel(/update-interval/).fill('5');
+    await dialog.getByRole('button', { name: 'Guardar 3 cambios' }).click();
+    await page.getByText('3 cambios guardados').waitFor();
+    assert.equal(fs.readFileSync(file, 'utf8'), '# Idioma de los mensajes\nlanguage: es\n\ntask:\n  # Seguir al reiniciar\n  continue-on-restart: true\n  update-interval: 5\n');
+    await dialog.getByRole('button', { name: /Mandar chunky reload/ }).click();
+    await page.getByText('Comando enviado: chunky reload').waitFor();
+    await dialog.getByRole('button', { name: 'Deshacer el último guardado' }).click();
+    await page.getByText('Se restauró la versión anterior').waitFor();
+    assert.match(fs.readFileSync(file, 'utf8'), /language: en/);
+    await dialog.getByRole('button', { name: 'Cerrar' }).click();
+    assert.deepEqual(errors, []);
+  });
+
   it('pasa la revisión de accesibilidad (axe, WCAG 2.1 AA) en todas las pantallas', { skip: !AXE && 'Instala axe-core (npm i --no-save axe-core)' }, async () => {
     // axe se inyecta como script: en esta pestaña se ignora la política de seguridad (CSP) del panel.
     const ctx = await browser.newContext({ bypassCSP: true, viewport: { width: 1280, height: 860 }, locale: 'es-MX' });

@@ -4,6 +4,7 @@ import { serverDir } from '../config.js';
 import { db, getServer } from '../db.js';
 import { HttpError } from '../lib/util.js';
 import { instance } from './processManager.js';
+import { publicMotd } from './advancedMotd.js';
 import { readProperties } from './properties.js';
 import { publicIp } from './network.js';
 import * as dns from './dns.js';
@@ -77,10 +78,13 @@ export async function publicStatus(id) {
   const inst = instance(id);
   const props = readProperties(id);
   const status = server.installState !== 'ready' ? 'stopped' : inst.status;
+  const advanced = publicMotd(id);
   return {
     id: server.id,
     name: server.name,
-    motd: props.motd || 'A Minecraft Server',
+    // Con el MOTD avanzado el mensaje viene de MiniMOTD y está escrito en MiniMessage.
+    motd: advanced ?? (props.motd || 'A Minecraft Server'),
+    motdFormat: advanced == null ? 'legacy' : 'mini',
     icon: fs.existsSync(path.join(serverDir(id), 'server-icon.png')) ? server.iconAt || 1 : 0,
     type: server.type,
     mcVersion: server.mcVersion,

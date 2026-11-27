@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { api, qs, formatBytes, formatDate, formatNumber } from '../../api.js';
 import { Modal, useAction, useToast } from '../../ui.jsx';
 import ModpackSection from './ModpackSection.jsx';
+import ConfigForm from './ConfigForm.jsx';
 import { useLive, serverState } from '../../live.jsx';
 
 /** "hace 3 días", "hace 2 meses"… */
@@ -446,6 +447,7 @@ function Installed({ server, label, kind, onChanged }) {
   const [updates, setUpdates] = useState(null);
   const [details, setDetails] = useState(null); // item instalado con ficha abierta
   const [picker, setPicker] = useState(null);
+  const [configuring, setConfiguring] = useState(null); // plugin o mod con el formulario de configuración abierto
   const [run, busy] = useAction();
   const toast = useToast();
 
@@ -570,6 +572,13 @@ function Installed({ server, label, kind, onChanged }) {
                       />
                     </td>
                     <td className="actions">
+                      {data.kind !== 'datapack' && !item.folder && (
+                        <>
+                          <button className="btn-sm btn-ghost" disabled={busy} onClick={() => setConfiguring(item)} title="Cambiar sus opciones con un formulario">
+                            Configurar
+                          </button>{' '}
+                        </>
+                      )}
                       {hasDetails(item) && !up && (
                         <>
                           <button className="btn-sm btn-ghost" disabled={busy} onClick={() => setPicker(item)} title="Instalar otra versión de este proyecto">
@@ -635,6 +644,7 @@ function Installed({ server, label, kind, onChanged }) {
           }}
         />
       )}
+      {configuring && <ConfigForm server={server} item={configuring} onClose={() => setConfiguring(null)} />}
       {picker && (
         <VersionPicker
           server={server}

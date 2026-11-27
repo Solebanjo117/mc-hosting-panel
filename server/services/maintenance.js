@@ -4,6 +4,7 @@ import { serverDir } from '../config.js';
 import { db, getServer } from '../db.js';
 import { HttpError } from '../lib/util.js';
 import { instance, isRunning } from './processManager.js';
+import * as advancedMotd from './advancedMotd.js';
 import { readProperties, writeProperties } from './properties.js';
 import { playerAction } from './players.js';
 import { record } from './activity.js';
@@ -44,6 +45,9 @@ export async function enter(id, { message = '', helpers = [], until = '', restar
   const prev = { motd: props.motd ?? null, whitelist: props['white-list'] === 'true', list: readList(id) };
   const motd = `§6🔧 ${msg}${until ? ` §7(${String(until).slice(0, 40)})` : ''}`;
   writeProperties(id, { motd, 'white-list': 'true' });
+  // Con el MOTD avanzado el aviso va en MiniMOTD (el de server.properties no se vería).
+  const miniMotd = await advancedMotd.maintenanceOverride(id, msg, String(until || '').slice(0, 40));
+  if (miniMotd != null) prev.miniMotd = miniMotd;
   server.maintenance = { active: true, message: msg, until: String(until || '').slice(0, 40), helpers: names, prev, at: new Date().toISOString() };
   db.save();
   for (const h of names) {
@@ -75,6 +79,7 @@ export async function exit(id, { restart = false } = {}) {
   fs.writeFileSync(listFile(id), JSON.stringify(m.prev.list || [], null, 2));
   server.maintenance = { active: false };
   db.save();
+  if (m.prev.miniMotd != null) await advancedMotd.maintenanceRestore(id, m.prev.miniMotd);
   const inst = instance(id);
   if (isRunning(id)) {
     inst.send(m.prev.whitelist ? 'whitelist reload' : 'whitelist off');

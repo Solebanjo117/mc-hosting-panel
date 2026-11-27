@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, STATUS_LABEL, TYPE_LABEL, uptime } from '../api.js';
 import { parseMc, segStyle } from '../mcText.js';
+import { parseMini } from '../miniMessage.js';
 import { CopyButton, GrassBlock, PlayerHead, usePageTitle } from '../ui.jsx';
 
 /**
@@ -64,7 +65,7 @@ export default function PublicStatus() {
               <div className="mc-list-text">
                 {motd.map((line, i) => (
                   <div key={i}>
-                    {parseMc(line).map((seg, j) => (
+                    {(data.motdFormat === 'mini' ? parseMini(line, { online: data.playerCount, max: data.maxPlayers }) : parseMc(line)).map((seg, j) => (
                       <span key={j} style={segStyle(seg)}>
                         {seg.text}
                       </span>

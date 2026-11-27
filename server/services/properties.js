@@ -33,6 +33,8 @@ function escape(value, isKey = false) {
   return out;
 }
 
+export { escape as escapeProperty, unescape as unescapeProperty };
+
 export function parseProperties(text) {
   const lines = text.split(/\r?\n/);
   const entries = [];

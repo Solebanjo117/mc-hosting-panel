@@ -4,6 +4,7 @@ import path from 'node:path';
 import { serverDir, backupDir } from '../config.js';
 import { db, getServer, updateServer } from '../db.js';
 import { bus } from '../lib/bus.js';
+import { iconFromBase64 } from '../lib/png.js';
 import { HttpError, dirSize } from '../lib/util.js';
 import { startInstall, isInstalling } from '../services/installer.js';
 import { instance, isRunning, removeInstance } from '../services/processManager.js';
@@ -312,12 +313,7 @@ serversRouter.put('/:id/icon', (req, res) => {
     bus.emit('servers');
     return res.json({ ok: true, restartRequired: isRunning(server.id) });
   }
-  const buf = Buffer.from(String(req.body?.png || '').replace(/^data:image\/png;base64,/, ''), 'base64');
-  const isPng = buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47 && buf.toString('ascii', 12, 16) === 'IHDR';
-  if (!isPng) throw new HttpError(400, 'El ícono debe ser una imagen PNG');
-  if (buf.readUInt32BE(16) !== 64 || buf.readUInt32BE(20) !== 64) throw new HttpError(400, 'El ícono debe medir 64×64 píxeles');
-  if (buf.length > 256 * 1024) throw new HttpError(400, 'El ícono es demasiado grande');
-  fs.writeFileSync(file, buf);
+  fs.writeFileSync(file, iconFromBase64(req.body?.png));
   updateServer(server.id, { iconAt: Date.now() });
   bus.emit('servers');
   res.json({ ok: true, restartRequired: isRunning(server.id) });

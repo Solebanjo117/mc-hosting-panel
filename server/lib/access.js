@@ -34,7 +34,7 @@ const MODERATOR_WRITES = [
 ];
 
 /** Lecturas dentro de un servidor que solo el dueño puede hacer (dan acceso a archivos del disco). */
-const OWNER_ONLY_READS = [/^\/files(\/|$)/, /^\/backups\/[^/]+\/download\/?$/];
+const OWNER_ONLY_READS = [/^\/files(\/|$)/, /^\/backups\/[^/]+\/download\/?$/, /^\/content\/config(\/|$)/];
 
 /** Lecturas fuera de los servidores que cualquier cuenta puede hacer. */
 const SHARED_READS = [/^\/system\/(info|dashboard|metrics|quick-commands|appearance)\/?$/, /^\/system\/docs\//];

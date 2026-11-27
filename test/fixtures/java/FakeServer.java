@@ -135,6 +135,18 @@ public class FakeServer {
         }
         continue;
       }
+      if (cmd.equals("minimotd")) {
+        // MiniMOTD: solo responde si el plugin está en la carpeta; un main.conf con ROMPER simula uno inválido.
+        if (!Files.exists(Paths.get("plugins", "minimotd-1.0.0.jar")) && !Files.exists(Paths.get("mods", "minimotd-1.0.0.jar"))) {
+          out("Unknown or incomplete command, see below for error");
+        } else {
+          Path conf = Files.exists(Paths.get("plugins", "MiniMOTD", "main.conf")) ? Paths.get("plugins", "MiniMOTD", "main.conf") : Paths.get("config", "MiniMOTD", "main.conf");
+          String body = Files.exists(conf) ? new String(Files.readAllBytes(conf), StandardCharsets.UTF_8) : "";
+          if (body.contains("ROMPER")) out("[MiniMOTD] Failed to reload MiniMOTD. Ensure there are no errors in your config files. See console for more details.");
+          else out("[MiniMOTD] Done reloading configuration.");
+        }
+        continue;
+      }
       if (cmd.equals("worldborder")) {
         out("Set the world border to " + (p.length > 2 ? p[2] : "?") + " block(s) wide");
         continue;

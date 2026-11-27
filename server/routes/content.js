@@ -2,6 +2,7 @@ import express from 'express';
 import { getServer } from '../db.js';
 import { HttpError } from '../lib/util.js';
 import * as market from '../services/marketplace.js';
+import * as configForms from '../services/configForms.js';
 import { instance, isRunning } from '../services/processManager.js';
 
 export const contentRouter = express.Router({ mergeParams: true });
@@ -54,6 +55,24 @@ contentRouter.get('/updates', async (req, res) => {
 
 contentRouter.post('/update', async (req, res) => {
   res.json({ installed: await market.applyUpdate(id(req), { ...(req.body || {}), kind: kindOf(req) }) });
+});
+
+// --- Configuración de un plugin o mod como formulario -------------------------------------
+
+contentRouter.get('/config', (req, res) => {
+  res.json(configForms.listFiles(id(req), String(req.query.filename || ''), { all: req.query.all === '1' }));
+});
+
+contentRouter.get('/config/file', (req, res) => {
+  res.json(configForms.readForm(id(req), String(req.query.path || '')));
+});
+
+contentRouter.put('/config/file', (req, res) => {
+  res.json(configForms.saveForm(id(req), String(req.body?.path || ''), { hash: req.body?.hash, changes: req.body?.changes }));
+});
+
+contentRouter.post('/config/undo', (req, res) => {
+  res.json(configForms.undoForm(id(req), String(req.body?.path || '')));
 });
 
 /**

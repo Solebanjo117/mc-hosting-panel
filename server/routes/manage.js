@@ -23,6 +23,7 @@ import * as maintenance from '../services/maintenance.js';
 import { record } from '../services/activity.js';
 import { listZones, saveZones, wantPositions } from '../services/positions.js';
 import { growth } from '../services/worldGrowth.js';
+import * as advancedMotd from '../services/advancedMotd.js';
 
 /** Mundos, logs, tareas programadas y rendimiento de un servidor. */
 export const manageRouter = express.Router({ mergeParams: true });
@@ -171,6 +172,22 @@ manageRouter.post('/drill', (req, res) => {
   record(server.id, 'drill', { detail: 'simulacro de caída' });
   res.json({ ...drill, autoRestart: Boolean(server.autoRestart) });
 });
+
+// --- MOTD avanzado (MiniMOTD): varios mensajes, degradados, íconos y contador ---------------
+
+manageRouter.get('/motd', (req, res) => res.json(advancedMotd.status(req.params.id)));
+manageRouter.post('/motd/install', async (req, res) => {
+  const r = await advancedMotd.install(req.params.id);
+  bus.emit('servers');
+  res.json(r);
+});
+manageRouter.put('/motd', async (req, res) => res.json(await advancedMotd.save(req.params.id, req.body || {})));
+manageRouter.get('/motd/icons/:name', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.type('png').send(fs.readFileSync(advancedMotd.iconPath(req.params.id, req.params.name)));
+});
+manageRouter.put('/motd/icons/:name', async (req, res) => res.json(await advancedMotd.saveIcon(req.params.id, req.params.name, req.body?.png)));
+manageRouter.delete('/motd/icons/:name', async (req, res) => res.json(await advancedMotd.deleteIcon(req.params.id, req.params.name)));
 
 // --- Zonas con alerta, posiciones y crecimiento del mundo ----------------------------------
 
