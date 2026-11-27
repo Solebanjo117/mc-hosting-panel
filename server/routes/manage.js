@@ -24,6 +24,7 @@ import { record } from '../services/activity.js';
 import { listZones, saveZones, wantPositions } from '../services/positions.js';
 import { growth } from '../services/worldGrowth.js';
 import * as advancedMotd from '../services/advancedMotd.js';
+import * as tabList from '../services/tabList.js';
 
 /** Mundos, logs, tareas programadas y rendimiento de un servidor. */
 export const manageRouter = express.Router({ mergeParams: true });
@@ -188,6 +189,16 @@ manageRouter.get('/motd/icons/:name', (req, res) => {
 });
 manageRouter.put('/motd/icons/:name', async (req, res) => res.json(await advancedMotd.saveIcon(req.params.id, req.params.name, req.body?.png)));
 manageRouter.delete('/motd/icons/:name', async (req, res) => res.json(await advancedMotd.deleteIcon(req.params.id, req.params.name)));
+
+// --- Lista de jugadores (TAB): encabezado y pie, rangos, marcador y barra ----------------------
+
+manageRouter.get('/tablist', (req, res) => res.json(tabList.status(req.params.id)));
+manageRouter.post('/tablist/install', async (req, res) => {
+  const r = await tabList.install(req.params.id);
+  bus.emit('servers');
+  res.json(r);
+});
+manageRouter.put('/tablist', async (req, res) => res.json(await tabList.save(req.params.id, req.body || {})));
 
 // --- Zonas con alerta, posiciones y crecimiento del mundo ----------------------------------
 

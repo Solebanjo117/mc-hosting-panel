@@ -56,7 +56,7 @@ function hints(comment, node) {
   return out;
 }
 
-const editableList = (node) => node.nodes.every((x) => x.kind === 'scalar' && x.type !== 'null');
+export const editableList = (node) => node.nodes.every((x) => x.kind === 'scalar' && x.type !== 'null');
 const itemType = (node) => {
   const types = new Set(node.nodes.map((x) => x.type));
   if (types.size === 1 && types.has('bool')) return 'bool';
@@ -85,7 +85,8 @@ export function describeConfig(root) {
   return { tree, fields, locked };
 }
 
-function find(root, path) {
+/** Nodo en ese camino de claves, o null. */
+export function find(root, path) {
   let node = root;
   for (const key of path) {
     if (node?.kind !== 'map') return null;

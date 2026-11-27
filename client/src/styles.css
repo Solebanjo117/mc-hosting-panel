@@ -2617,6 +2617,70 @@ label.check input {
   image-rendering: pixelated;
 }
 
+/* Lista de jugadores (TAB): vista previa de la lista, del marcador y de la barra */
+.tab-preview {
+  align-self: center;
+  min-width: 260px;
+  max-width: 100%;
+  padding: 4px 6px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 2px;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  line-height: 1.4;
+  color: #ffffff;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+.tab-hf {
+  min-height: 1.4em;
+  text-align: center;
+  white-space: pre;
+  overflow: hidden;
+}
+.tab-rows {
+  display: grid;
+  gap: 1px;
+  margin: 2px 0;
+}
+.tab-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 1.4em;
+  padding: 0 4px;
+  white-space: pre;
+  background: rgba(255, 255, 255, 0.12);
+}
+.tab-board .tab-row {
+  background: transparent;
+  gap: 14px;
+}
+.tab-ping {
+  font-size: 12px;
+}
+.tab-preview-row {
+  align-self: flex-start;
+}
+.tab-board {
+  align-self: flex-start;
+  min-width: 200px;
+}
+.tab-bar {
+  background: rgba(0, 0, 0, 0.35);
+  padding: 8px 14px 10px;
+  width: min(420px, 100%);
+}
+.tab-bar-track {
+  height: 6px;
+  margin-top: 2px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.8);
+}
+.tab-bar-track > div {
+  height: 100%;
+}
+
 /* Configuración de plugins y mods como formulario */
 .cfg-form {
   max-height: min(56vh, 620px);

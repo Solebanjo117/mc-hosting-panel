@@ -269,7 +269,7 @@ export function parseYaml(text) {
             /* elemento que no se entiende: la lista no se edita */
           }
           if (!item || item.kind !== 'scalar' || item.comment || (item.style === 'plain' && (/:(\s|$)/.test(String(kc.slice(1))) || /^- /.test(kc.slice(1).trim())))) simple = false;
-          else items.push({ kind: 'scalar', type: item.type, value: item.value });
+          else items.push({ kind: 'scalar', type: item.type, value: item.value, style: item.style });
         }
         const end = lines[last].start + lines[last].text.length;
         entry.node = simple ? { kind: 'list', nodes: items, span: [line.start + indent + after, end], style: 'block', indent: jIndent } : complex('lista con grupos dentro');
@@ -310,7 +310,10 @@ export function encodeYaml(node, value, text) {
     if (!value.length) return ' []';
     const eol = eolOf(text);
     const pad = ' '.repeat(node.indent);
-    return eol + value.map((v) => `${pad}- ${encodeScalar(v, 'plain')}`).join(eol);
+    // Si la lista ya usaba comillas, los elementos nuevos llevan las mismas.
+    const first = node.nodes[0]?.style;
+    const style = first && first !== 'plain' && node.nodes.every((x) => x.style === first) ? first : 'plain';
+    return eol + value.map((v) => `${pad}- ${encodeScalar(v, style)}`).join(eol);
   }
   const out = encodeScalar(value, node.style === 'empty' ? 'plain' : node.style);
   return node.style === 'empty' ? ` ${out}` : out;

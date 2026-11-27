@@ -131,6 +131,12 @@ describe('Formulario de configuración: YAML', () => {
     assert.ok(!/[^\r]\n/.test(text), 'no mezcla saltos de línea');
   });
 
+  it('una lista con todos sus elementos entre comillas las conserva', () => {
+    const text = 'header:\n  - "&aHola"\n  - ""\nfooter:\n  - \'uno\'\n';
+    assert.equal(change('yaml', text, ['header'], ['&bAdiós', 'dos']), 'header:\n  - "&bAdiós"\n  - "dos"\nfooter:\n  - \'uno\'\n');
+    assert.equal(change('yaml', text, ['footer'], ["it's"]), 'header:\n  - "&aHola"\n  - ""\nfooter:\n  - \'it\'\'s\'\n');
+  });
+
   it('listas al mismo nivel que la clave (estilo de Bukkit)', () => {
     const text = 'a:\n- uno\n- dos\nb: 1\n';
     assert.deepEqual(field('yaml', text, ['a']).value, ['uno', 'dos']);

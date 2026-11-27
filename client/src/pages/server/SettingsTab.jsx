@@ -4,6 +4,7 @@ import { api } from '../../api.js';
 import { useLive } from '../../live.jsx';
 import { Confirm, Modal, useAction } from '../../ui.jsx';
 import AppearanceEditor from './AppearanceEditor.jsx';
+import TabListEditor from './TabListEditor.jsx';
 import OptimizeSection from './OptimizeSection.jsx';
 import SoftwareUpdate from './SoftwareUpdate.jsx';
 import MaintenanceSection from './MaintenanceSection.jsx';
@@ -84,6 +85,7 @@ export default function SettingsTab({ server, state }) {
   return (
     <div className="stack" style={{ gap: '1.75rem', maxWidth: 920 }}>
       <AppearanceEditor server={server} running={on} />
+      <TabListEditor server={server} running={on} />
       <OptimizeSection server={server} running={on} />
       <section className="panel stack">
         <div className="row">

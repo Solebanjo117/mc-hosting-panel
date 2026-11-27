@@ -147,6 +147,18 @@ public class FakeServer {
         }
         continue;
       }
+      if (cmd.equals("tab")) {
+        // TAB: solo responde si el plugin está en la carpeta; un config.yml con ROMPER simula uno inválido.
+        if (!Files.exists(Paths.get("plugins", "tab-was-taken-1.0.0.jar")) && !Files.exists(Paths.get("mods", "tab-was-taken-1.0.0.jar"))) {
+          out("Unknown or incomplete command, see below for error");
+        } else {
+          Path conf = Files.exists(Paths.get("plugins", "TAB", "config.yml")) ? Paths.get("plugins", "TAB", "config.yml") : Paths.get("config", "tab", "config.yml");
+          String body = Files.exists(conf) ? new String(Files.readAllBytes(conf), StandardCharsets.UTF_8) : "";
+          if (body.contains("ROMPER")) out("[TAB] Failed to reload, file config.yml has broken syntax. Check console for more info.");
+          else out("[TAB] Successfully reloaded");
+        }
+        continue;
+      }
       if (cmd.equals("worldborder")) {
         out("Set the world border to " + (p.length > 2 ? p[2] : "?") + " block(s) wide");
         continue;

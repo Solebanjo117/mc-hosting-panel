@@ -250,6 +250,43 @@ describe('Panel en el navegador', { skip }, () => {
     assert.deepEqual(errors, []);
   });
 
+  it('instala TAB y cambia el encabezado de la lista de jugadores y un rango', async () => {
+    const list = await page.evaluate(() => fetch('/api/servers').then((r) => r.json()));
+    const id = list[0].id;
+    await page.goto(`${panel.base}/servidor/${id}/ajustes`);
+    const card = page.locator('section', { has: page.getByRole('heading', { name: 'Lista de jugadores (tecla Tab)' }) });
+    await card.getByRole('button', { name: 'Instalar TAB' }).click();
+    await card.getByText(/TAB crea sus archivos cuando el servidor enciende/).waitFor();
+    // Lo que TAB dejaría en su primer arranque.
+    const dir = path.join(panel.serverDir(id), 'plugins', 'TAB');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, 'config.yml'),
+      '# Encabezado\nheader-footer:\n  enabled: true\n  designs:\n    default:\n      header:\n        - "&3Server name"\n      footer:\n        - "&7Jugadores: %online%"\ntablist-name-formatting:\n  enabled: true\nscoreboard:\n  enabled: false\n  scoreboards:\n    scoreboard:\n      title: "&6Mi servidor"\n      lines:\n        - "&7%date%"\n'
+    );
+    fs.writeFileSync(path.join(dir, 'groups.yml'), '_DEFAULT_:\n  tabprefix: "&7"\n  customtabname: "%player%"\n');
+    await card.getByRole('button', { name: 'Volver a revisar' }).click();
+    const header = card.getByLabel(/^Encabezado/);
+    await header.fill('&a&lMundo de Ana\n<#FF0000>Hola</#0000FF>');
+    const preview = card.getByLabel('Vista previa de la lista de jugadores');
+    await preview.getByText('Mundo de Ana').waitFor();
+    await preview.getByText('Jugadores: 3').waitFor();
+    // El botón de color escribe el código donde está el cursor.
+    await header.press('Control+End');
+    await card.getByRole('button', { name: 'Dorado' }).click();
+    assert.ok((await header.inputValue()).endsWith('</#0000FF>&6'));
+    await card.getByRole('tab', { name: 'Nombres y rangos' }).click();
+    await card.getByLabel('Rango nuevo').fill('admin');
+    await card.getByLabel('Prefijo', { exact: true }).fill('&c[Admin] ');
+    await card.getByRole('button', { name: 'Agregar rango' }).click();
+    await card.getByText('Rango admin').waitFor();
+    await card.getByRole('button', { name: 'Guardar', exact: true }).click();
+    await page.getByText(/^Guardado/).waitFor();
+    assert.match(fs.readFileSync(path.join(dir, 'config.yml'), 'utf8'), /^# Encabezado\n[\s\S]*header:\n {8}- "&a&lMundo de Ana"\n {8}- "<#FF0000>Hola<\/#0000FF>&6"\n {6}footer:/);
+    assert.ok(fs.readFileSync(path.join(dir, 'groups.yml'), 'utf8').endsWith('admin:\n  tabprefix: "&c[Admin] "\n  tagprefix: "&c[Admin] "\n'));
+    assert.deepEqual(errors, []);
+  });
+
   it('pasa la revisión de accesibilidad (axe, WCAG 2.1 AA) en todas las pantallas', { skip: !AXE && 'Instala axe-core (npm i --no-save axe-core)' }, async () => {
     // axe se inyecta como script: en esta pestaña se ignora la política de seguridad (CSP) del panel.
     const ctx = await browser.newContext({ bypassCSP: true, viewport: { width: 1280, height: 860 }, locale: 'es-MX' });

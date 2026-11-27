@@ -24,6 +24,7 @@ Panel web propio para crear y administrar servidores de **Minecraft Java** en tu
 - **Actividad:** ranking de jugadores (tiempo jugado, bloques minados, distancia, mobs, muertes…), mapa de calor de cuándo se juega y línea de tiempo de entradas, salidas, caídas y respaldos.
 - **Cómo se ve en la lista de servidores:** editor del mensaje (MOTD) con colores y formato, y del ícono: subes cualquier foto, eliges la parte con zoom y arrastre, y queda en 64×64. Vista previa idéntica a la de Minecraft.
 - **Mensaje avanzado (MOTD) con MiniMOTD:** en la misma sección, la pestaña **Avanzado** instala el plugin con un clic y copia tu mensaje actual. Varios mensajes que rotan, degradados, arcoíris y cualquier color, un ícono distinto por mensaje, y el contador de jugadores a tu gusto (máximo que se muestra, lugares libres, ocultarlo). La vista previa es la misma que la del juego y los cambios se aplican sin reiniciar. En Paper, Fabric y NeoForge. El modo mantenimiento y la página pública usan el mensaje avanzado cuando está activo.
+- **Lista de jugadores con TAB:** en Ajustes, la sección **Lista de jugadores (tecla Tab)** instala el plugin TAB con un clic y edita, con vista previa, el encabezado y el pie de la lista, los prefijos por rango (en la lista y sobre la cabeza), el orden de los rangos, el marcador lateral y la barra superior. Botones para colores, degradados y datos del servidor (`%online%`, `%ping%`…). Solo cambia esos valores en `config.yml` y `groups.yml` de TAB (comentarios y orden intactos) y se aplica sin reiniciar con `tab reload`. En Paper, Fabric, Forge y NeoForge.
 - **Configuración de cualquier plugin o mod como formulario:** en Instalados, el botón **Configurar** encuentra los archivos del plugin (`plugins/<Nombre>/`) o del mod (`config/`), y muestra cada opción según su tipo: interruptores, números (con los rangos que indique el mod), textos, listas y valores permitidos, con la descripción que trae el archivo y un buscador. Lee YAML, TOML, JSON, `.conf` y `.properties`. Al guardar cambia solo esos valores: los comentarios y el orden se conservan, queda una copia de la versión anterior para deshacer, y si el plugin tiene comando para recargar el panel ofrece mandarlo.
 - **Optimización de un clic:** parámetros de Java de Aikar, distancias y guardado de chunks, ajustes de Paper y mods de rendimiento (Lithium, FerriteCore, ModernFix) en Fabric, Forge y NeoForge. Se puede deshacer.
 - **Revisión general** de cada servidor en una lista con palomitas: Java, puerto, firewall, túnel, dominio, respaldos, disco, memoria y seguridad.
@@ -241,7 +242,7 @@ Chunky, actualizar el servidor con Deshacer y actualizar el propio panel.
   la variable `MCP_URL_REWRITE` (solo para pruebas).
 - **Necesitan Java 8 o más nuevo** en el PATH (o `JAVA_HOME`): el "servidor de Minecraft" es un programa pequeño
   (`test/fixtures/java/FakeServer.java`) que imprime lo mismo que uno real y responde a `join`, `leave`, `crash`,
-  `flood`, `args`, `minimotd reload`, etc. Si cambias los `.java`, recompila los `.jar`:
+  `flood`, `args`, `minimotd reload`, `tab reload`, etc. Si cambias los `.java`, recompila los `.jar`:
 
   ```bash
   cd test/fixtures/java

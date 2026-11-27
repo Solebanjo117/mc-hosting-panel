@@ -33,6 +33,7 @@ const MODRINTH_PROJECTS = {
   bluemap: { title: 'BlueMap', type: 'plugin', loaders: ['paper', 'fabric', 'forge', 'neoforge'] },
   chunky: { title: 'Chunky', type: 'plugin', loaders: ['paper', 'fabric', 'forge', 'neoforge'] },
   minimotd: { title: 'MiniMOTD', type: 'plugin', loaders: ['paper', 'fabric', 'neoforge'] },
+  'tab-was-taken': { title: 'TAB', type: 'plugin', loaders: ['paper', 'fabric', 'forge', 'neoforge'] },
   wKkoqHrH: { title: 'Geyser', type: 'plugin', loaders: ['paper', 'fabric', 'neoforge'] },
   bWrNNfkb: { title: 'Floodgate', type: 'mod', loaders: ['fabric', 'neoforge'] },
   viaversion: { title: 'ViaVersion', type: 'plugin', loaders: ['paper'] },

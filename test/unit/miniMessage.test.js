@@ -76,3 +76,29 @@ describe('MiniMessage (vista previa del MOTD avanzado)', () => {
     ]);
   });
 });
+
+describe('Texto de TAB (vista previa de la lista de jugadores)', () => {
+  it('códigos &, hex y degradados', async () => {
+    const { parseTab, fillPlaceholders } = await import('../../client/src/tabText.js');
+    const short = (t) => parseTab(t).map((s) => [s.text, s.color, ...['bold', 'strike'].filter((k) => s[k])]);
+    assert.deepEqual(short('&a&lHola &cmundo &#FF8800x #00ff00y {#0000FF}z&r!'), [
+      ['Hola ', '#55FF55', 'bold'],
+      ['mundo ', '#FF5555'],
+      ['x ', '#FF8800'],
+      ['y ', '#00FF00'],
+      ['z', '#0000FF'],
+      ['!', '#FFFFFF'],
+    ]);
+    assert.deepEqual(short('<#000000>&mabc</#FFFFFF>d'), [
+      ['a', '#000000', 'strike'],
+      ['b', '#808080', 'strike'],
+      ['c', '#FFFFFF', 'strike'],
+      ['d', '#FFFFFF', 'strike'],
+    ]);
+    assert.deepEqual(short('1 < 2 <#12345> #gato'), [['1 < 2 <#12345> #gato', '#FFFFFF']]);
+    assert.equal(
+      fillPlaceholders('%player% (%online%) %animation:hora% %animation:no% %otro%', { player: 'Ana', online: 3, time: '18:30' }, { hora: '&7%time%' }),
+      'Ana (3) &718:30 %animation:no% %otro%'
+    );
+  });
+});
